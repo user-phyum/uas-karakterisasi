@@ -139,6 +139,7 @@ main{max-width:1240px;margin:0 auto;padding:26px max(5vw,16px) 60px}
 .res .s strong{color:var(--g)}.res .b strong{color:var(--grn)}.res .x strong{color:var(--red)}
 .res p{grid-column:1/-1;margin:4px 0 0;font-size:15px}
 .ftr{border-top:2px solid var(--line);color:var(--mut);font-size:14px;text-align:center;padding:18px}
+.mcol{display:grid;gap:22px;min-width:0}.mcol>.card{margin-bottom:0}.subbar{display:grid;gap:12px;padding:18px 22px}.btn.big{min-height:52px;font-size:17px}
 .done{text-align:center;max-width:720px;margin:10px auto}.done h2{font:800 28px/1.2 'Baloo 2',sans-serif;color:var(--g2);margin:6px 0}
 .done .tick{width:64px;height:64px;border-radius:50%;margin:0 auto;background:var(--grnl);color:var(--grn);display:grid;place-items:center;font-size:34px;font-weight:800}
 .snd{margin:14px auto 0;padding:12px 14px;border-radius:14px;text-align:left;font-size:15px}.snd.ok{background:var(--grnl);border:2px solid #9fd9bd}.snd.err{background:var(--redl);border:2px solid #f2b0aa}.snd.wait{background:var(--gl);border:2px solid #c9d6f2}
@@ -335,7 +336,7 @@ function renderStart(){
   <li>Gunakan nomor soal atau tab bab untuk berpindah soal.${MV?'':' Tandai <b>Ragu-ragu</b> bila ingin meninjau kembali.'}</li>
   ${MV?'':'<li>Tombol <b>ƒ Lembar rumus</b> berisi rumus dan konstanta tiap bab untuk soal hitungan.</li>'}
   <li>Jangan memuat ulang atau menutup halaman selama ujian: jawaban tidak disimpan dan akan hilang.</li>
-  <li>${MV?'Saat jawaban dikumpulkan atau waktu habis, jawaban langsung terkirim ke dosen. Bukti pengumpulan dapat diunduh sebagai PDF.':'Setelah dikumpulkan, nilai per bab tampil dan rekap hasil dapat diunduh sebagai PDF atau Word.'}</li></ol>
+  <li>${MV?'Tekan <b>Kirim jawaban</b> di bawah soal bila sudah selesai. Saat waktu habis, jawaban terkirim otomatis ke dosen.':'Setelah dikumpulkan, nilai per bab tampil dan rekap hasil dapat diunduh sebagai PDF atau Word.'}</li></ol>
   <div class="msg" id="smsg" aria-live="polite"></div>
   <button class="btn pri wide" type="button" data-act="mulai">Mulai ujian</button></div></div></section>${typeof renderNaskah==='function'?`
  <section class="card nkcard"><div><h2 class="ct" style="margin:0 0 4px">Untuk dosen: naskah soal cetak</h2><p class="small" style="margin:0">Seluruh ${N} soal dalam format Soal UAS Bersama Gasal 2026/2027 FMIPA UM, siap dicetak atau diunduh sebagai .docx, dengan lampiran lembar rumus dan kunci jawaban opsional.</p></div><button class="btn ylw" type="button" data-act="naskah">🖨 Cetak / unduh naskah soal</button></section>`:''}`;
@@ -356,12 +357,14 @@ function optsHTML(i,q,a,editable,review){
 function navHTML(review){return PAKET.map((p,b)=>`<div class="grp"><h4>${p.tab}</h4><div class="nav">${Q.map((x,i)=>{if(x.b!==b)return'';let c='';
   if(review)c=correct(x.q,S.ans[i])?'ok':'no';else{if(ansd(i))c='ans';if(S.ragu[i])c='rg'}
   return `<button class="num ${c}${i===S.cur?' cur':''}" data-q="${i}" aria-label="Soal ${i+1}">${i+1}${x.q.h?'<span class="fx">ƒ</span>':''}</button>`}).join('')}</div></div>`).join('')}
+function blk2(){const nA=Q.filter((_,j)=>ansd(j)).length;return `<div class="conf"><p><b>Kirim jawaban sekarang?</b><br>${N-nA?`<span style="color:var(--red)">${N-nA} soal belum dijawab.</span> `:''}Setelah dikirim, jawaban tidak dapat diubah.</p><div class="row"><button class="btn out" data-act="nocf">Kembali</button><button class="btn pri" data-act="submit">Ya, kirim</button></div></div>`}
 function renderExam(){const i=S.cur,x=Q[i],q=x.q,a=S.ans[i],review=S.phase==='result';
  const nA=Q.filter((_,j)=>ansd(j)).length,nR=Object.values(S.ragu).filter(Boolean).length;
  const legend=review?'<div class="legend"><span><i style="background:var(--grnl)"></i>Benar</span><span><i style="background:var(--redl)"></i>Salah/kosong</span></div>':'<div class="legend"><span><i style="background:#fff"></i>Belum</span><span><i style="background:var(--blul)"></i>Terjawab</span>'+(MV?'':'<span><i style="background:#fff4cf"></i>Ragu-ragu</span>')+'</div>';
  let side=`<aside class="card side"><h2 class="ct">${review?'Tinjau jawaban':'Nomor soal'}</h2>${legend}${navHTML(review)}`;
+ const fin=review?'':(MV?(S.confirm?blk2():`<button class="btn pri wide big" data-act="finish">Kirim jawaban</button>`):(S.confirm?`<div class="conf"><p><b>${MV?'Kirim jawaban sekarang?':'Kumpulkan jawaban sekarang?'}</b><br>${N-nA?`<span style="color:var(--red)">${N-nA} soal belum dijawab.</span> `:''}${nR?`${nR} soal masih ditandai ragu-ragu. `:''}Setelah dikumpulkan, jawaban tidak dapat diubah.</p><div class="row"><button class="btn out" data-act="nocf">Kembali</button><button class="btn pri" data-act="submit">${MV?'Ya, kirim':'Ya, kumpulkan'}</button></div></div>`:'<button class="btn pri wide" data-act="finish">Selesai dan kumpulkan</button>'));
  if(!review)side+=`<div class="prog"><div><b>${nA}</b> / ${N} terjawab${nR?` · <span style="color:#8a5a00">${nR} ragu-ragu</span>`:''}</div><div class="bar"><i style="width:${nA/N*100}%"></i></div></div>
-  ${S.confirm?`<div class="conf"><p><b>Kumpulkan jawaban sekarang?</b><br>${N-nA?`<span style="color:var(--red)">${N-nA} soal belum dijawab.</span> `:''}${nR?`${nR} soal masih ditandai ragu-ragu. `:''}Setelah dikumpulkan, jawaban tidak dapat diubah.</p><div class="row"><button class="btn out" data-act="nocf">Kembali</button><button class="btn pri" data-act="submit">Ya, kumpulkan</button></div></div>`:'<button class="btn pri wide" data-act="finish">Selesai dan kumpulkan</button>'}`;
+  ${MV?'':fin}`;
  side+='</aside>';
  let st8='';if(review)st8=correct(q,a)?'<span class="pill k">Benar</span>':`<span class="pill r">${ansd(i)?'Salah':'Kosong'}</span>`;else if(S.ragu[i])st8='<span class="pill y">Ragu-ragu</span>';
  const rms=S.showR?`<div class="rms"><h5>Lembar rumus · ${x.p.tab}</h5><ul>${x.p.rumus.map(([f,d])=>`<li>${f}<span>${d}</span></li>`).join('')}</ul></div>`:'';
@@ -369,13 +372,14 @@ function renderExam(){const i=S.cur,x=Q[i],q=x.q,a=S.ans[i],review=S.phase==='re
   <div class="qtext">${q.q}</div>${optsHTML(i,q,a,!review,review)}${rms}
   <div class="ctrl"><div><button class="btn out" data-act="prev" ${i===0?'disabled':''}>← Sebelumnya</button></div>
   <div>${MV?'':`<button class="btn cyn" data-act="rumus">${S.showR?'Tutup lembar rumus':'ƒ Lembar rumus'}</button>`}${review||MV?'':`<button class="btn ylw" data-act="ragu">${S.ragu[i]?'Batal ragu-ragu':'Ragu-ragu'}</button>`}<button class="btn out" data-act="next" ${i===N-1?'disabled':''}>Berikutnya →</button></div></div></section>`;
+ if(MV&&!review){const nA2=Q.filter((_,j)=>ansd(j)).length;return `<div class="exam">${side}<div class="mcol">${main}<section class="card subbar"><div class="small"><b>${nA2}</b> dari ${N} soal terjawab. Periksa kembali jawaban Anda sebelum mengirim.</div>${fin}</section></div></div>`}
  return `<div class="exam">${side}${main}</div>`}
 
 /* ---------- hasil ---------- */
 function sendTxt(){const st=S.send;
  if(st==='sending')return '<div class="snd wait">Mengirim jawaban ke dosen…</div>';
  if(st==='ok')return `<div class="snd ok"><b>Jawaban terkirim</b> ke dosen pukul ${jam(S.sentAt)}.</div>`;
- if(st==='off')return '<div class="snd err"><b>Pengiriman belum diaktifkan</b> pada halaman ini (alamat spreadsheet belum diatur). Unduh bukti pengumpulan dan serahkan ke dosen.</div>';
+ if(st==='off')return '<div class="snd err"><b>Pengiriman belum diaktifkan</b> pada halaman ini (alamat spreadsheet belum diatur). Segera hubungi pengawas ujian.</div>';
  if(st==='err')return '<div class="snd err"><b>Jawaban belum terkirim</b> (koneksi bermasalah). Periksa internet lalu tekan <b>Kirim ulang</b>. Jangan tutup halaman ini sebelum terkirim.<div class="row" style="margin-top:10px"><button class="btn pri" data-act="resend">Kirim ulang</button></div></div>';
  return ''}
 function renderDone(){const nA=Q.filter((_,j)=>ansd(j)).length;
@@ -383,8 +387,6 @@ function renderDone(){const nA=Q.filter((_,j)=>ansd(j)).length;
  <p><b>${esc(S.name)}</b> · NIM ${esc(S.nim)}</p>
  <p class="small">Mulai ${jam(S.t0)}, dikumpulkan ${jam(S.t1)} (${fmt(S.t1-S.t0)})${S.auto?' · dikumpulkan otomatis karena waktu habis':''} · ${nA} dari ${N} soal dijawab</p>
  <div id="sendst" aria-live="polite">${sendTxt()}</div>
- <div class="row" style="justify-content:center;margin-top:16px"><button class="btn ylw" data-act="pdf">⬇ Unduh bukti pengumpulan (PDF)</button></div>
- <div class="msg" id="dlmsg" aria-live="polite"></div>
  <p class="small" style="margin-top:14px">Nilai akan diumumkan oleh dosen pengampu. Halaman ini boleh ditutup setelah jawaban terkirim.</p></section>`}
 function payload(){const bs=babStats(),t=total();
  const ansTxt=i=>{const x=Q[i],q=x.q,a=S.ans[i];if(q.t==='pg')return a!=null?L[a]:'';if(!Array.isArray(a)||!a.some(v=>v!=null))return '';const pr=perm(x.p.id+x.k,q.r.length);return q.l.map((_,j)=>(j+1)+'-'+(a[j]!=null?L[pr.indexOf(a[j])]:'_')).join(' ')};
